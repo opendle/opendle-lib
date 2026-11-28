@@ -1,11 +1,12 @@
 """Render one branded email layout as HTML and plain text from one content.
 
 A host describes an email with ``EmailContent``: a heading, paragraphs, one
-main action, a preview card, sections of items and a note. ``render_email``
-gives the two parts from the same content, so the HTML and the text never
-differ. ``email_message`` builds the ``multipart/alternative`` message for
-``opendle.mail.send_message``. The message carries each ``EmailImage`` as an
-inline part, so the client shows it without a remote request.
+main action and an optional secondary action, a preview card, sections of
+items and a note. ``render_email`` gives the two parts from the same
+content, so the HTML and the text never differ. ``email_message`` builds the
+``multipart/alternative`` message for ``opendle.mail.send_message``. The
+message carries each ``EmailImage`` as an inline part, so the client shows it
+without a remote request.
 
 The HTML uses tables and inline styles, which the common email clients show
 the same way. A client with dark mode support gets dark colors. The module
@@ -191,6 +192,8 @@ class EmailContent:
 
     ``label`` is a short word above the heading, in the color of ``tone``.
     ``preheader`` is the summary that a client shows next to the subject.
+    ``secondary_action`` is an outlined button after the main action, for
+    example to decline an invitation.
     ``preview`` is a card below the main action.
     ``footer`` is the text below the card, for example why the person gets
     the email, and ``footer_link`` is where the person changes that.
@@ -208,6 +211,7 @@ class EmailContent:
     preheader: str = ""
     footer: tuple[str, ...] = field(default_factory=tuple)
     footer_link: EmailLink | None = None
+    secondary_action: EmailLink | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -266,17 +270,52 @@ def _paragraph(value: str, style: str, css_class: str = "m-body") -> str:
     return f'<p class="{css_class}" style="margin:0 0 16px;{style}">{_text(value)}</p>'
 
 
-def _button(link: EmailLink, color: str, font: str) -> str:
-    """Return a button that works also in clients without CSS padding on links."""
+def _button(link: EmailLink, color: str, font: str, *, outlined: bool = False) -> str:
+    """Return a button cell that works also in clients without CSS padding on links.
+
+    An outlined button has the color on its border and its text, not on its
+    background.
+    """
+    cell = (
+        f'style="border-radius:10px;border:1px solid {color};"'
+        if outlined
+        else f'bgcolor="{color}" style="border-radius:10px;background:{color};"'
+    )
+    text = color if outlined else "#ffffff"
+    css_class = ' class="m-link"' if outlined else ""
+    # The border of an outlined button takes one pixel on each side.
+    padding = "12px 23px" if outlined else "13px 24px"
+    return (
+        f"<td {cell}>"
+        f'<a{css_class} href="{escape(link.url)}" target="_blank" '
+        f'style="display:inline-block;padding:{padding};border-radius:10px;'
+        f"font-family:{font};font-size:15px;font-weight:600;line-height:1;"
+        f'color:{text};text-decoration:none;">{escape(link.label)}</a>'
+        "</td>"
+    )
+
+
+def _buttons(content: EmailContent, brand: EmailBrand) -> str:
+    """Return the main button and the outlined secondary button on one row."""
+    cells: list[str] = []
+    if content.action is not None:
+        cells.append(_button(content.action, brand.accent, brand.body_font))
+    if content.secondary_action is not None:
+        if cells:
+            cells.append('<td width="10" style="width:10px;"></td>')
+        cells.append(
+            _button(
+                content.secondary_action,
+                brand.accent,
+                brand.body_font,
+                outlined=True,
+            )
+        )
+    if not cells:
+        return ""
     return (
         '<table role="presentation" cellpadding="0" cellspacing="0" border="0" '
-        'style="margin:8px 0 4px;"><tr>'
-        f'<td bgcolor="{color}" style="border-radius:10px;background:{color};">'
-        f'<a href="{escape(link.url)}" target="_blank" '
-        f'style="display:inline-block;padding:13px 24px;border-radius:10px;'
-        f"font-family:{font};font-size:15px;font-weight:600;line-height:1;"
-        f'color:#ffffff;text-decoration:none;">{escape(link.label)}</a>'
-        "</td></tr></table>"
+        f'style="margin:8px 0 4px;"><tr>{"".join(cells)}</tr></table>'
     )
 
 
@@ -439,9 +478,7 @@ def _html(brand: EmailBrand, content: EmailContent, images: _Images) -> str:
         _paragraph(text, f"font-size:15.5px;line-height:1.65;color:{_BODY};")
         for text in content.paragraphs
     )
-    action = (
-        _button(content.action, brand.accent, brand.body_font) if content.action else ""
-    )
+    action = _buttons(content, brand)
     preview = (
         _preview(content.preview, brand, images) if content.preview is not None else ""
     )
@@ -550,6 +587,9 @@ def _plain(brand: EmailBrand, content: EmailContent) -> str:
     parts = [content.heading, *content.paragraphs]
     if content.action:
         parts.append(f"{content.action.label}: {content.action.url}")
+    if content.secondary_action:
+        link = content.secondary_action
+        parts.append(f"{link.label}: {link.url}")
     if content.preview is not None:
         preview = content.preview
         head = [preview.title, *([preview.text] if preview.text else [])]

@@ -239,3 +239,40 @@ def test_an_image_must_be_a_common_picture(
     """Clients do not show SVG or WebP pictures reliably."""
     with pytest.raises(ValueError, match="email image"):
         EmailImage(b"x", content_type, width=width)
+
+
+def test_a_secondary_action_shows_an_outlined_button_after_the_main_one() -> None:
+    """Both parts give the secondary link after the main link."""
+    rendered = render_email(
+        BRAND,
+        EmailContent(
+            subject="Invitation",
+            heading="Join",
+            action=EmailLink("Accept", "https://app.example/#a"),
+            secondary_action=EmailLink("Decline <now>", "https://app.example/#d"),
+        ),
+    )
+    assert rendered.text == (
+        "Join\n\n"
+        "Accept: https://app.example/#a\n\n"
+        "Decline <now>: https://app.example/#d\n\n"
+        "-- \nExample: https://app.example\n"
+    )
+    html = rendered.html
+    assert html.index(">Accept</a>") < html.index(">Decline &lt;now&gt;</a>")
+    assert 'style="border-radius:10px;border:1px solid #A75931;"' in html
+    assert "color:#A75931;text-decoration:none;" in html
+
+
+def test_a_secondary_action_can_show_without_a_main_action() -> None:
+    """The secondary button does not need a main button."""
+    html = render_email(
+        BRAND,
+        EmailContent(
+            subject="Invitation",
+            heading="Join",
+            secondary_action=EmailLink("Decline", "https://app.example/#d"),
+        ),
+    ).html
+    assert ">Decline</a>" in html
+    assert 'bgcolor="#A75931"' not in html

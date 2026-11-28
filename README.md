@@ -285,8 +285,8 @@ the settings representation do not contain the password. The caller owns
 recipients, text and retries.
 
 `opendle.mail_template` renders one branded email layout from one
-`EmailContent`: a label, a heading, paragraphs, one main button, a preview
-card, sections of rows with links, a note and a footer. The preview card shows
+`EmailContent`: a label, a heading, paragraphs, one main button, an optional
+outlined secondary button after it, a preview card, sections of rows with links, a note and a footer. The preview card shows
 a picture, a title, a short text and one row with a small picture for each
 item. The HTML part and the text part come from the same content. The message
 carries each PNG, JPEG or GIF picture as an inline `cid:` part, so the client
