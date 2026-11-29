@@ -33,7 +33,9 @@ _SAME_ORIGIN = {"origin": ORIGIN, "sec-fetch-site": "same-origin"}
 class Site:
     """Hold one application with its store, client, and passkey."""
 
-    def __init__(self, config: PasskeyConfig = CONFIG) -> None:
+    def __init__(
+        self, config: PasskeyConfig = CONFIG, *, include_token_routes: bool = True
+    ) -> None:
         """Mount the passkey routes and two protected routes."""
         self.store = MemoryStore()
         self.clock = FakeClock()
@@ -47,7 +49,9 @@ class Site:
             clock=self.clock,
         )
         app = FastAPI()
-        app.include_router(self.auth.router(), prefix="/auth")
+        app.include_router(
+            self.auth.router(include_token_routes=include_token_routes), prefix="/auth"
+        )
 
         @app.api_route("/any", methods=["GET", "POST"])
         def any_principal(  # pyright: ignore[reportUnusedFunction]
@@ -104,6 +108,17 @@ class Site:
 
 def _options(response: httpx2.Response) -> JsonObject:
     return cast("JsonObject", response.json()["options"])
+
+
+def test_a_host_can_supply_its_own_token_routes() -> None:
+    """Keep the session routes when the host disables token management."""
+    site = Site(include_token_routes=False)
+    assert site.register().status_code == HTTPStatus.OK
+    assert site.client.get("/auth/session").json()["user"] is not None
+    assert site.client.get("/auth/tokens").status_code == HTTPStatus.NOT_FOUND
+    assert (
+        site.client.delete("/auth/tokens/unknown").status_code == HTTPStatus.NOT_FOUND
+    )
 
 
 def test_registration_sets_a_host_session_cookie_and_signs_in() -> None:

@@ -262,8 +262,12 @@ class PasskeyAuth:
 
         return self._session_response(self._run(operation), response)
 
-    def router(self) -> APIRouter:  # noqa: C901 - one flat route table.
-        """Return the routes for sign-in, passkeys, and API tokens."""
+    def router(self, *, include_token_routes: bool = True) -> APIRouter:  # noqa: C901
+        """Return sign-in, passkey and optional API token management routes.
+
+        Set `include_token_routes` to false when the host supplies its own
+        token management routes. Bearer authentication stays available.
+        """
         router = APIRouter(dependencies=[Depends(self.require_same_origin)])
 
         @router.get("/session")
@@ -404,6 +408,9 @@ class PasskeyAuth:
             )
             if not removed:
                 raise HTTPException(status_code=404, detail="Passkey not found.")
+
+        if not include_token_routes:
+            return router
 
         @router.get("/tokens")
         def list_tokens(
