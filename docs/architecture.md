@@ -68,10 +68,11 @@ The public `opendle.password` module stores a password as an scrypt hash with
 its cost and salt in one text value. It has no dependency and no rate limit.
 `opendle.passkey_testing` supplies a software passkey for consumer tests.
 
-The public `opendle.blob_store` module stores files by SHA-256 through a
-caller-supplied S3 client and keeps a local cache with a byte limit. It
-deletes the oldest cache files first. It has no dependency. The host owns the
-bucket, the credentials, and the rule for when a local copy is not necessary.
+The public `opendle.blob_store` module stores files and raw bytes by SHA-256
+through a caller-supplied S3 client and keeps a local cache with a byte limit.
+It deletes the oldest cache files first. It has no dependency. The host owns
+the bucket, the credentials, and the rule for when a local copy is not
+necessary.
 
 The public `opendle.emoji` module finds and counts emoji in a text with one
 regular expression. It has no dependency. The host owns the storage of the
@@ -255,3 +256,13 @@ The optional `opendle.web_push` module validates browser push destinations
 and encryption keys, derives VAPID keys with a separate HKDF context, and uses
 `pywebpush` for payload encryption and delivery. The host owns storage,
 permissions, notification rules and delivery timing.
+
+The public `opendle.rate_limit` module provides a thread-safe, bounded-memory
+sliding-window counter and case-insensitive client IP header extraction. It has
+no dependency. The host owns limit rules, key naming, proxy trust boundaries,
+and HTTP error responses.
+
+The public `opendle.pow` module creates, solves, and verifies SHA-256 HMAC
+proof-of-work challenges with scoped expiration and optional bounded replay
+protection. It has no dependency. The host owns secrets, difficulty, lifetimes,
+and transport endpoints.

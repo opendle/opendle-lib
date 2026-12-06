@@ -223,15 +223,16 @@ consumer can test its store and routes without a browser.
 
 ## Blob storage
 
-`opendle.blob_store.BlobStore` stores a file under its SHA-256 in an S3
-bucket and keeps a local cache with a byte limit. Pass an S3 client such as
-`boto3.client("s3", ...)`; the library does not import a vendor package.
-`put_file` uploads only new content. `local_path` downloads a missing blob.
-The cache deletes the oldest files first and keeps the blob of the current
-call. `drop_local` deletes a local copy when the host does not need it.
-`delete` removes the bucket object and its local copy. This requires a client
-with `delete_object(Bucket=..., Key=...)`. The host must check all references
-before deletion. A bucket error keeps the local copy. A repeated delete is safe.
+`opendle.blob_store.BlobStore` stores files and raw bytes under their SHA-256
+in an S3 bucket and keeps a local cache with a byte limit. Pass an S3 client
+such as `boto3.client("s3", ...)`; the library does not import a vendor
+package. `put_file` and `put_bytes` upload only new content. `local_path` and
+`read_bytes` download a missing blob. The cache deletes the oldest files first
+and keeps the blob of the current call. `drop_local` deletes a local copy when
+the host does not need it. `delete` removes the bucket object and its local
+copy. This requires a client with `delete_object(Bucket=..., Key=...)`. The
+host must check all references before deletion. A bucket error keeps the local
+copy. A repeated delete is safe.
 
 ## Byte counts
 
@@ -301,3 +302,24 @@ delivery. Install the `web-push` extra. It accepts the Chrome, Firefox, Apple
 and Windows browser push services. The caller owns permission, subscription
 storage, notification text, authorization and delivery timing. HTTP 404 or 410
 means that the subscription must be removed.
+
+## Rate limiting
+
+`opendle.rate_limit` supplies `MemoryRateLimiter`, `RateLimitRule`,
+`RateLimitDecision`, and `client_ip` with no dependency. `MemoryRateLimiter`
+uses a thread-safe sliding-window counter with bounded LRU key storage. A
+rejected check does not increase the counter and returns a `retry_after` value
+of at least 1 second. `client_ip` reads `cf-connecting-ip`, the first non-empty
+value in `x-forwarded-for`, `x-real-ip`, or `remote_addr` without case
+sensitivity. The host owns rules, key composition, trust boundaries, and HTTP
+responses.
+
+## Proof of work
+
+`opendle.pow` supplies self-contained SHA-256 HMAC proof-of-work challenges
+and replay protection with no dependency. `create_challenge` signs a scoped,
+expiring challenge with a key derived from the caller secret. `verify_solution`
+validates fields, scope, expiration, signature, hash, and optional replay
+claims through `ReplayStore` or `MemoryReplayStore`. `solve_challenge` solves a
+challenge in Python tests and CLI clients. The host owns secrets, difficulty,
+lifetimes, and HTTP endpoints.

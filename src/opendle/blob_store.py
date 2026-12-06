@@ -106,23 +106,23 @@ class BlobStore:
                     digest.update(chunk)
                     writer.write(chunk)
                     size += len(chunk)
-            sha256 = digest.hexdigest()
-            listing = self._client.list_objects_v2(
-                Bucket=self._bucket,
-                Prefix=self._key(sha256),
-                MaxKeys=1,
-            )
-            if not listing.get("KeyCount"):
-                self._client.upload_file(
-                    str(temporary),
-                    self._bucket,
-                    self._key(sha256),
-                )
-            temporary.replace(self._cache_path(sha256))
+            return self._commit_temporary(temporary, digest.hexdigest(), size)
         finally:
             temporary.unlink(missing_ok=True)
-        self._trim(keep=sha256)
-        return Blob(sha256=sha256, size=size)
+
+    def put_bytes(self, content: bytes) -> Blob:
+        """Store raw bytes and keep a copy in the cache.
+
+        The function uploads the content only when the bucket does not have
+        it.
+        """
+        temporary = self._temporary_path()
+        sha256 = hashlib.sha256(content).hexdigest()
+        try:
+            temporary.write_bytes(content)
+            return self._commit_temporary(temporary, sha256, len(content))
+        finally:
+            temporary.unlink(missing_ok=True)
 
     def local_path(self, sha256: str) -> Path:
         """Return the cache path of a blob. Download the blob when necessary.
@@ -182,6 +182,31 @@ class BlobStore:
     def copy_to(self, sha256: str, target: Path) -> None:
         """Copy a blob to a local file outside the cache."""
         shutil.copyfile(self.local_path(sha256), target)
+
+    def read_bytes(self, sha256: str) -> bytes:
+        """Return the bytes of a blob. Download the blob when necessary.
+
+        Raises:
+            ValueError: If the SHA-256 value does not have the correct format.
+
+        """
+        return self.local_path(sha256).read_bytes()
+
+    def _commit_temporary(self, temporary: Path, sha256: str, size: int) -> Blob:
+        listing = self._client.list_objects_v2(
+            Bucket=self._bucket,
+            Prefix=self._key(sha256),
+            MaxKeys=1,
+        )
+        if not listing.get("KeyCount"):
+            self._client.upload_file(
+                str(temporary),
+                self._bucket,
+                self._key(sha256),
+            )
+        temporary.replace(self._cache_path(sha256))
+        self._trim(keep=sha256)
+        return Blob(sha256=sha256, size=size)
 
     def _key(self, sha256: str) -> str:
         return f"{self._key_prefix}{sha256}"

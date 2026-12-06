@@ -235,3 +235,55 @@ def test_delete_requires_an_optional_delete_operation(
     with pytest.raises(TypeError, match="does not support deletion"):
         store.delete(blob.sha256)
     assert store.local_path(blob.sha256).read_bytes() == b"first"
+
+
+def test_put_bytes_and_read_bytes_share_dedup_and_cache(tmp_path: Path) -> None:
+    """Raw bytes upload once, stay cached, and download again after eviction."""
+    bucket = FakeBucket()
+    store = _store(tmp_path, bucket, limit=8)
+    expected_sha = hashlib.sha256(b"payload").hexdigest()
+
+    blob = store.put_bytes(b"payload")
+    duplicate = store.put_bytes(b"payload")
+
+    assert (blob.sha256, blob.size) == (expected_sha, 7)
+    assert duplicate == blob
+    assert bucket.uploads == 1
+    assert store.is_cached(expected_sha)
+    assert store.read_bytes(expected_sha) == b"payload"
+    assert bucket.downloads == 0
+
+    store.drop_local(expected_sha)
+    assert not store.is_cached(expected_sha)
+    assert store.read_bytes(expected_sha) == b"payload"
+    assert bucket.downloads == 1
+    assert store.is_cached(expected_sha)
+
+    _age(tmp_path, expected_sha, 1000)
+    newer = store.put_bytes(b"12345678")
+    assert not store.is_cached(expected_sha)
+    assert store.is_cached(newer.sha256)
+
+
+def test_put_bytes_cleans_temporary_on_error_and_read_bytes_validates_id(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Upload errors remove the temporary file and bad IDs raise ValueError."""
+    bucket = FakeBucket()
+    store = _store(tmp_path, bucket)
+
+    def fail_upload(Filename: str, Bucket: str, Key: str) -> None:  # noqa: N803
+        assert Path(Filename).exists()
+        assert Bucket == "media"
+        assert Key.startswith("sha256/")
+        message = "Upload failed."
+        raise OSError(message)
+
+    monkeypatch.setattr(bucket, "upload_file", fail_upload)
+    with pytest.raises(OSError, match="Upload failed"):
+        store.put_bytes(b"broken")
+    assert list((tmp_path / "cache").iterdir()) == []
+
+    with pytest.raises(ValueError, match="SHA-256"):
+        store.read_bytes("not-a-sha256")
