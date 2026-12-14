@@ -157,7 +157,7 @@ Use `uv` for dependency changes, commands, builds, and tools. Do not use
 - `src/opendle/`: public Python package
 - `tests/`: package and behavior tests
 - `docs/architecture.md`: package boundaries and evolution rules
-- `docs/oidc.md`: shared OpenID Connect client API
+- `docs/oidc.md`: shared OpenID Connect client API and provider sign-in
 - `docs/router-harness.md`: Router contract and harness public API
 - `docs/router-sdk.md`: official native Router Python client API
 - `docs/shared-library-roadmap.md`: planned reusable backend capabilities
@@ -211,6 +211,11 @@ are request dependencies for host routes. A session request that is not safe
 must have the configured `Origin`. There is no rate limit. After its own check,
 for example a password or a one-time email link, a host calls `sign_in` to
 start the browser session of that user.
+
+Install `opendle-lib[oidc-sign-in]` to use `opendle.oidc_sign_in.OidcSignIn`.
+It adds sign-in with an OpenID Connect provider to `PasskeyAuth`.
+`google_provider` configures Google. The host maps each verified identity to
+a user and owns account creation and links. See `docs/oidc.md`.
 
 `opendle.password` hashes a password with `hashlib.scrypt` and a new salt, and
 checks it in constant time. It has no dependency. A new password must have

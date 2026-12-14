@@ -340,6 +340,40 @@ def test_authorization_url_can_omit_refresh_token_access() -> None:
     assert parse_qs(urlsplit(result).query)["scope"] == ["openid"]
 
 
+def test_authorization_url_adds_scopes_and_account_choice() -> None:
+    """Other scopes follow `openid`; the prompt values join with a space."""
+    result = build_authorization_code_url(
+        authorization_endpoint="https://auth.example.test/authorize",
+        client_id="client-one",
+        redirect_uri="https://service.example.test/oidc/callback",
+        state=_STATE,
+        nonce=_NONCE,
+        code_verifier=_VERIFIER,
+        include_offline_access=False,
+        scopes=("email", "profile"),
+        prompt_login=True,
+        prompt_select_account=True,
+    )
+    query = parse_qs(urlsplit(result).query)
+    assert query["scope"] == ["openid email profile"]
+    assert query["prompt"] == ["login select_account"]
+
+
+@pytest.mark.parametrize("scope", ["", "two words", "openid", 'a"b', "a\\b", "x" * 201])
+def test_authorization_url_rejects_invalid_scopes(scope: str) -> None:
+    """A scope must be one new token of visible ASCII characters."""
+    with pytest.raises(ValueError, match="scope is invalid"):
+        build_authorization_code_url(
+            authorization_endpoint="https://auth.example.test/authorize",
+            client_id="client-one",
+            redirect_uri="https://service.example.test/oidc/callback",
+            state=_STATE,
+            nonce=_NONCE,
+            code_verifier=_VERIFIER,
+            scopes=(scope,),
+        )
+
+
 @pytest.mark.parametrize("parameter", ["state", "prompt", "redirect_uri"])
 def test_authorization_url_rejects_reserved_endpoint_parameters(
     parameter: str,

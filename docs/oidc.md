@@ -72,3 +72,38 @@ The host must keep these controls outside the shared client:
 - return-path rules and route behavior;
 - application error mapping and audit records;
 - client-secret storage and deployment configuration.
+
+## Provider sign-in with FastAPI
+
+Install `opendle-lib[oidc-sign-in]` to use `opendle.oidc_sign_in`. It adds
+sign-in with an OpenID Connect provider to `opendle.passkey_fastapi`.
+
+1. Create one `SignInProvider` for each provider. `google_provider` sets the
+   Google issuer, the scopes `openid email profile`, and the account choice.
+   The redirect URI is `<origin><mount prefix>/<provider id>/callback`.
+2. Create `OidcSignIn` with the `PasskeyAuth` of the site, the providers, and
+   two host callbacks. `resolve_user` returns the user ID of an
+   `ExternalIdentity`. `link_identity` adds an identity to the signed-in
+   user. A callback raises `SignInRefused(code)` to stop the flow.
+3. Mount `router()`. `GET /{provider}/start?intent=sign-in` or
+   `intent=link` sends the browser to the provider.
+   `GET /{provider}/callback` checks the answer and starts the session.
+4. Show a button for each item of `views()`. Without providers, show none.
+
+The flow keeps the state, nonce, and PKCE verifier in one `__Host-` cookie
+for 10 minutes. Each callback answer removes the cookie, so a state is good
+for one callback. Each answer is a redirect to `signed_in_path` or
+`linked_path`. A result code goes in the fragment, for example
+`/#sign-in=cancelled`: `linked`, `cancelled`, `expired`, `failed`,
+`signed-out`, `refused`, or a host code. A session that the store refuses,
+for example for a locked user, gives `refused`.
+
+`ExternalIdentity.email` is an address that the provider verified.
+`trusted_email` is an address that the provider is the authority for now.
+Only `trusted_email` can join an identity to a known user with that address.
+`google_trusted_email` accepts a verified `gmail.com` address and a verified
+address of the Google Workspace domain in the `hd` claim. Key the identity
+on `issuer` and `subject`, not on the address.
+
+The host keeps the identity table, account creation, link conflicts,
+identity removal, rate limits on the routes, and the client secret.

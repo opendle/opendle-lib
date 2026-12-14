@@ -34,7 +34,7 @@ from opendle._internal.http import (
 from opendle._internal.json import StrictJsonError, strict_json_loads
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from opendle.contracts import JsonObject, JsonValue
 
@@ -73,6 +73,9 @@ _BASE64URL_ALPHABET = frozenset(
 _TOKEN_CHARACTERS = 43
 _TOKEN_BYTES = 32
 _MAXIMUM_CLIENT_ID_CHARACTERS = 2_000
+_MAXIMUM_SCOPE_CHARACTERS = 200
+# RFC 6749 section 3.3: visible ASCII without the quote and the backslash.
+_SCOPE_CHARACTERS = frozenset(chr(code) for code in range(0x21, 0x7F)) - {'"', "\\"}
 _MAXIMUM_URL_CHARACTERS = 4_096
 _MAXIMUM_PORT = 65_535
 _MAXIMUM_OIDC_DOCUMENT_BYTES = 1_048_576
@@ -381,7 +384,7 @@ class OidcClient:
         object.__setattr__(metadata, "_client_binding", self._binding)
         return metadata
 
-    def authorization_url(
+    def authorization_url(  # noqa: PLR0913 - The OIDC request has fixed fields.
         self,
         metadata: OidcMetadata,
         *,
@@ -389,8 +392,15 @@ class OidcClient:
         nonce: str,
         code_verifier: str,
         include_offline_access: bool = False,
+        scopes: Sequence[str] = (),
+        prompt_select_account: bool = False,
     ) -> str:
-        """Build the authorization-code request for validated metadata."""
+        """Build the authorization-code request for validated metadata.
+
+        `scopes` adds scopes after `openid`, for example `email` and
+        `profile`. `prompt_select_account` asks the provider to show its
+        account choice.
+        """
         self._validate_metadata(metadata)
         return build_authorization_code_url(
             authorization_endpoint=metadata.authorization_endpoint,
@@ -400,6 +410,8 @@ class OidcClient:
             nonce=nonce,
             code_verifier=code_verifier,
             include_offline_access=include_offline_access,
+            scopes=scopes,
+            prompt_select_account=prompt_select_account,
         )
 
     def ensure_signing_keys_available(self, metadata: OidcMetadata) -> OidcSigningKeys:
@@ -1031,6 +1043,8 @@ def build_authorization_code_url(  # noqa: PLR0913 - The OIDC request has fixed 
     max_age_zero: bool = False,
     prompt_login: bool = False,
     include_offline_access: bool = True,
+    scopes: Sequence[str] = (),
+    prompt_select_account: bool = False,
 ) -> str:
     """Build an exact OIDC authorization-code URL with S256 PKCE.
 
@@ -1048,6 +1062,8 @@ def build_authorization_code_url(  # noqa: PLR0913 - The OIDC request has fixed 
         max_age_zero: Add ``max_age=0`` when true.
         prompt_login: Add ``prompt=login`` when true.
         include_offline_access: Request refresh-token access when true.
+        scopes: Other scopes after ``openid``, for example ``email``.
+        prompt_select_account: Add ``select_account`` to ``prompt`` when true.
 
     Returns:
         The complete authorization URL.
@@ -1069,11 +1085,25 @@ def build_authorization_code_url(  # noqa: PLR0913 - The OIDC request has fixed 
     validate_canonical_token(state)
     validate_canonical_token(nonce)
     challenge = pkce_s256_challenge(code_verifier)
+    scope = ["openid", *(["offline_access"] if include_offline_access else [])]
+    for value in scopes:
+        if (
+            not 1 <= len(value) <= _MAXIMUM_SCOPE_CHARACTERS
+            or any(character not in _SCOPE_CHARACTERS for character in value)
+            or value in scope
+        ):
+            msg = "The OpenID Connect scope is invalid."
+            raise ValueError(msg)
+        scope.append(value)
+    prompt = [
+        *(["login"] if prompt_login else []),
+        *(["select_account"] if prompt_select_account else []),
+    ]
     parameters: list[tuple[str, str]] = [
         ("response_type", "code"),
         ("client_id", client_id),
         ("redirect_uri", redirect_uri),
-        ("scope", "openid offline_access" if include_offline_access else "openid"),
+        ("scope", " ".join(scope)),
         ("state", state),
         ("nonce", nonce),
         ("code_challenge", challenge),
@@ -1081,8 +1111,8 @@ def build_authorization_code_url(  # noqa: PLR0913 - The OIDC request has fixed 
     ]
     if max_age_zero:
         parameters.append(("max_age", "0"))
-    if prompt_login:
-        parameters.append(("prompt", "login"))
+    if prompt:
+        parameters.append(("prompt", " ".join(prompt)))
     query = urlencode([*parse_qsl(endpoint.query, keep_blank_values=True), *parameters])
     return urlunsplit((endpoint.scheme, endpoint.netloc, endpoint.path, query, ""))
 

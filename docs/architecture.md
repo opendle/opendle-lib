@@ -64,6 +64,12 @@ The host owns the path prefix, the unit of work, and all other routes.
 `sign_in` starts a session after a check that the host owns, for example a
 password or an email link.
 
+The optional `opendle.oidc_sign_in` module joins `opendle.oidc` to
+`PasskeyAuth` for sign-in with a provider such as Google. It owns the start
+and callback routes, the flow cookie with state, nonce and PKCE verifier, the
+result codes, and the Google address authority rule. The host owns the
+identity table, account creation, links, removal, and client secrets.
+
 The public `opendle.password` module stores a password as an scrypt hash with
 its cost and salt in one text value. It has no dependency and no rate limit.
 `opendle.passkey_testing` supplies a software passkey for consumer tests.

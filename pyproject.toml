@@ -39,6 +39,10 @@ passkey-fastapi = [
     "fastapi==0.162.0",
     "webauthn==3.0.1",
 ]
+oidc-sign-in = [
+    "fastapi==0.162.0",
+    "webauthn==3.0.1",
+]
 
 [dependency-groups]
 dev = [
