@@ -239,6 +239,16 @@ copy. This requires a client with `delete_object(Bucket=..., Key=...)`. The
 host must check all references before deletion. A bucket error keeps the local
 copy. A repeated delete is safe.
 
+## Workspace links
+
+`opendle.workspace_links.workspace_link(path, workspace_id)` adds
+`workspace=<workspace ID>` to an app path or URL, after the other query
+parameters and before the `#fragment`. A link with a `workspace` parameter
+stays as it is. An application adds it to each link that it sends (alerts,
+push messages, emails), so the link opens in its workspace while another
+workspace is current. The web app reads it with `WorkspaceLinkGate` of
+`@opendle/ui`.
+
 ## Byte counts
 
 `opendle.sizes.format_bytes(size)` writes a byte count in decimal units for
