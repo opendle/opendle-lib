@@ -249,6 +249,20 @@ push messages, emails), so the link opens in its workspace while another
 workspace is current. The web app reads it with `WorkspaceLinkGate` of
 `@opendle/ui`.
 
+## Song mastering
+
+`opendle.audio_master.master(source, out_dir)` masters a song recording with
+the FFmpeg profile `light-balanced-v2`: a 28 Hz high-pass, a +3 dB bass shelf
+at 90 Hz, a -1.5 dB cut at 300 Hz, a +2 dB treble shelf at 10 kHz, stereo
+width 1.12, 2:1 glue compression, a -12 LUFS target, and a 4x oversampled
+limiter with a -2 dBTP ceiling. It writes `master.wav` (24-bit PCM),
+`original.wav` (a 32-bit float decode of the source with the same sample
+count, for an A/B comparison), and `processing.json` (hashes, filters,
+measurements). A folder with a master of the same source is reused; another
+folder that is not empty is refused. The module also gives the loudness
+measurement and the filter chains for hosts that make their own mixes. It
+runs `ffmpeg` and `ffprobe` from `PATH` and raises `AudioError`.
+
 ## Byte counts
 
 `opendle.sizes.format_bytes(size)` writes a byte count in decimal units for

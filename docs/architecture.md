@@ -80,6 +80,12 @@ It deletes the oldest cache files first. It has no dependency. The host owns
 the bucket, the credentials, and the rule for when a local copy is not
 necessary.
 
+The public `opendle.audio_master` module masters a song recording with one
+fixed FFmpeg profile and writes the master, a comparison decode of the source,
+and a processing record. It has no Python dependency; it runs the `ffmpeg` and
+`ffprobe` programs. The host owns the storage of the files and the review of
+the master.
+
 The public `opendle.emoji` module finds and counts emoji in a text with one
 regular expression. It has no dependency. The host owns the storage of the
 counts and the rule for which texts it counts.

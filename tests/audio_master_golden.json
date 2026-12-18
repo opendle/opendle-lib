@@ -1,0 +1,421 @@
+{
+ "ffmpeg": "ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers",
+ "fixtures": [
+  {
+   "name": "stereo two tone",
+   "expression": "0.15*sin(2*PI*80*t)+0.25*sin(2*PI*1200*t)|0.15*sin(2*PI*80*t)+0.23*sin(2*PI*1700*t)",
+   "channels": 2,
+   "rate": 44100,
+   "duration": 4,
+   "record": {
+    "version": 1,
+    "profile": "light-balanced-v2",
+    "algorithm": "ffmpeg-eq-compressor-oversampled-limiter",
+    "settings": {
+     "target_lufs": -12,
+     "true_peak_db": -2,
+     "limiter_ceiling_db": -2.15,
+     "max_peak_reduction_db": 6,
+     "max_gain_db": 6,
+     "highpass_frequency": 28,
+     "bass_frequency": 90,
+     "bass_gain_db": 3,
+     "mud_frequency": 300,
+     "mud_gain_db": -1.5,
+     "air_frequency": 10000,
+     "air_gain_db": 2,
+     "stereo_width": 1.12,
+     "compressor_threshold_db": -18,
+     "compressor_ratio": 2,
+     "compressor_knee_db": 6,
+     "compressor_attack_ms": 20,
+     "compressor_release_ms": 200,
+     "oversampling": 4,
+     "attack_ms": 5,
+     "release_ms": 80
+    },
+    "source": {
+     "sha256": "bce61e3dfc695e97bb0f62c05fcce81700bb5c578d4008d8a466ca938b61152a",
+     "bytes": 1058502
+    },
+    "output": {
+     "sha256": "9b8c798e0d90a12e3e3ad2a457f3d1aacabf75273305b76611aabb5900c8c434",
+     "bytes": 1058502
+    },
+    "source_codec": "pcm_s24le",
+    "output_codec": "pcm_s24le",
+    "bits_per_sample": 24,
+    "sample_rate": 44100,
+    "channels": 2,
+    "channel_layout": "stereo",
+    "sample_count": 176400,
+    "before": {
+     "integrated_lufs": -10.55,
+     "true_peak_db": -8.03,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "equalized": {
+     "integrated_lufs": -13.35,
+     "true_peak_db": -8.55,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "after": {
+     "integrated_lufs": -12.05,
+     "true_peak_db": -7.2,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "filters": [
+     "highpass=f=28:poles=2",
+     "bass=g=3:f=90:t=q:w=0.707:r=f64",
+     "equalizer=f=300:t=q:w=1:g=-1.5:r=f64",
+     "treble=g=2:f=10000:t=q:w=0.707:r=f64",
+     "extrastereo=m=1.12:c=false",
+     "acompressor=threshold=-18dB:ratio=2:attack=20:release=200:knee=6:detection=rms:makeup=1",
+     "volume=1.3499999999999996dB",
+     "aresample=176400",
+     "alimiter=limit=0.7807284401379069:attack=5:release=80:level=false:latency=true",
+     "aresample=44100"
+    ],
+    "gain_db": 1.3499999999999996,
+    "post_gain_db": 0,
+    "estimated_peak_reduction_db": 0,
+    "target_reached": true,
+    "normalization_limited": false
+   }
+  },
+  {
+   "name": "high crest",
+   "expression": "0.02*sin(2*PI*1200*t)+if(lt(mod(t\\,1)\\,0.002)\\,0.9\\,0)",
+   "channels": 1,
+   "rate": 48000,
+   "duration": 4,
+   "record": {
+    "version": 1,
+    "profile": "light-balanced-v2",
+    "algorithm": "ffmpeg-eq-compressor-oversampled-limiter",
+    "settings": {
+     "target_lufs": -12,
+     "true_peak_db": -2,
+     "limiter_ceiling_db": -2.15,
+     "max_peak_reduction_db": 6,
+     "max_gain_db": 6,
+     "highpass_frequency": 28,
+     "bass_frequency": 90,
+     "bass_gain_db": 3,
+     "mud_frequency": 300,
+     "mud_gain_db": -1.5,
+     "air_frequency": 10000,
+     "air_gain_db": 2,
+     "stereo_width": 1.12,
+     "compressor_threshold_db": -18,
+     "compressor_ratio": 2,
+     "compressor_knee_db": 6,
+     "compressor_attack_ms": 20,
+     "compressor_release_ms": 200,
+     "oversampling": 4,
+     "attack_ms": 5,
+     "release_ms": 80
+    },
+    "source": {
+     "sha256": "aa84025b88e1b962315848e31e7042896154c8fe31f715bb258b93c6a63175ee",
+     "bytes": 576102
+    },
+    "output": {
+     "sha256": "75ce2d6f8f437f6a79fe174cdb40a2c575b66def99d7fb149ef4c1fa5a0c2792",
+     "bytes": 576102
+    },
+    "source_codec": "pcm_s24le",
+    "output_codec": "pcm_s24le",
+    "bits_per_sample": 24,
+    "sample_rate": 48000,
+    "channels": 1,
+    "channel_layout": "mono",
+    "sample_count": 192000,
+    "before": {
+     "integrated_lufs": -29.7,
+     "true_peak_db": 0.31,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "equalized": {
+     "integrated_lufs": -32.44,
+     "true_peak_db": 0.83,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "after": {
+     "integrated_lufs": -32.24,
+     "true_peak_db": -2.2,
+     "loudness_range_lu": 0.1,
+     "silent": false
+    },
+    "filters": [
+     "highpass=f=28:poles=2",
+     "bass=g=3:f=90:t=q:w=0.707:r=f64",
+     "equalizer=f=300:t=q:w=1:g=-1.5:r=f64",
+     "treble=g=2:f=10000:t=q:w=0.707:r=f64",
+     "acompressor=threshold=-18dB:ratio=2:attack=20:release=200:knee=6:detection=rms:makeup=1",
+     "volume=3.02dB",
+     "aresample=192000",
+     "alimiter=limit=0.7807284401379069:attack=5:release=80:level=false:latency=true",
+     "aresample=48000"
+    ],
+    "gain_db": 3.02,
+    "post_gain_db": 0,
+    "estimated_peak_reduction_db": 6,
+    "target_reached": false,
+    "normalization_limited": true
+   }
+  },
+  {
+   "name": "mono edges",
+   "expression": "if(eq(n\\,0)+eq(n\\,47999)\\,0.9\\,0)",
+   "channels": 1,
+   "rate": 48000,
+   "duration": 1,
+   "record": {
+    "version": 1,
+    "profile": "light-balanced-v2",
+    "algorithm": "ffmpeg-eq-compressor-oversampled-limiter",
+    "settings": {
+     "target_lufs": -12,
+     "true_peak_db": -2,
+     "limiter_ceiling_db": -2.15,
+     "max_peak_reduction_db": 6,
+     "max_gain_db": 6,
+     "highpass_frequency": 28,
+     "bass_frequency": 90,
+     "bass_gain_db": 3,
+     "mud_frequency": 300,
+     "mud_gain_db": -1.5,
+     "air_frequency": 10000,
+     "air_gain_db": 2,
+     "stereo_width": 1.12,
+     "compressor_threshold_db": -18,
+     "compressor_ratio": 2,
+     "compressor_knee_db": 6,
+     "compressor_attack_ms": 20,
+     "compressor_release_ms": 200,
+     "oversampling": 4,
+     "attack_ms": 5,
+     "release_ms": 80
+    },
+    "source": {
+     "sha256": "6f458aaf3d9e05f5d701ae96056d23f4c0eb01a2ab9818a41a345dd18d2e7e0d",
+     "bytes": 144102
+    },
+    "output": {
+     "sha256": "fa54c102abaaba463654fd8bce76ffbc68d1cc33b8d5144ec47a399db4234109",
+     "bytes": 144102
+    },
+    "source_codec": "pcm_s24le",
+    "output_codec": "pcm_s24le",
+    "bits_per_sample": 24,
+    "sample_rate": 48000,
+    "channels": 1,
+    "channel_layout": "mono",
+    "sample_count": 48000,
+    "before": {
+     "integrated_lufs": -40.45,
+     "true_peak_db": 1.15,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "equalized": {
+     "integrated_lufs": -39.29,
+     "true_peak_db": 2.2,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "after": {
+     "integrated_lufs": -43.51,
+     "true_peak_db": -2.69,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "filters": [
+     "highpass=f=28:poles=2",
+     "bass=g=3:f=90:t=q:w=0.707:r=f64",
+     "equalizer=f=300:t=q:w=1:g=-1.5:r=f64",
+     "treble=g=2:f=10000:t=q:w=0.707:r=f64",
+     "acompressor=threshold=-18dB:ratio=2:attack=20:release=200:knee=6:detection=rms:makeup=1",
+     "volume=1.65dB",
+     "aresample=192000",
+     "alimiter=limit=0.7807284401379069:attack=5:release=80:level=false:latency=true",
+     "aresample=48000"
+    ],
+    "gain_db": 1.65,
+    "post_gain_db": 0,
+    "estimated_peak_reduction_db": 6,
+    "target_reached": false,
+    "normalization_limited": true
+   }
+  },
+  {
+   "name": "quiet",
+   "expression": "0.0001*sin(2*PI*100*t)",
+   "channels": 1,
+   "rate": 48000,
+   "duration": 4,
+   "record": {
+    "version": 1,
+    "profile": "light-balanced-v2",
+    "algorithm": "ffmpeg-eq-compressor-oversampled-limiter",
+    "settings": {
+     "target_lufs": -12,
+     "true_peak_db": -2,
+     "limiter_ceiling_db": -2.15,
+     "max_peak_reduction_db": 6,
+     "max_gain_db": 6,
+     "highpass_frequency": 28,
+     "bass_frequency": 90,
+     "bass_gain_db": 3,
+     "mud_frequency": 300,
+     "mud_gain_db": -1.5,
+     "air_frequency": 10000,
+     "air_gain_db": 2,
+     "stereo_width": 1.12,
+     "compressor_threshold_db": -18,
+     "compressor_ratio": 2,
+     "compressor_knee_db": 6,
+     "compressor_attack_ms": 20,
+     "compressor_release_ms": 200,
+     "oversampling": 4,
+     "attack_ms": 5,
+     "release_ms": 80
+    },
+    "source": {
+     "sha256": "02588df50873dc5ce4c0031ae105b0fbf2ec5c830f2e05e758b8174db69871cd",
+     "bytes": 576102
+    },
+    "output": {
+     "sha256": "d42545af19e918bb4638471c2c6cfdf830c972d3aae0108948bf9b557ac7dcc0",
+     "bytes": 576102
+    },
+    "source_codec": "pcm_s24le",
+    "output_codec": "pcm_s24le",
+    "bits_per_sample": 24,
+    "sample_rate": 48000,
+    "channels": 1,
+    "channel_layout": "mono",
+    "sample_count": 192000,
+    "before": {
+     "integrated_lufs": null,
+     "true_peak_db": -80,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "equalized": {
+     "integrated_lufs": null,
+     "true_peak_db": -77.79,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "after": {
+     "integrated_lufs": null,
+     "true_peak_db": -77.79,
+     "loudness_range_lu": 0,
+     "silent": false
+    },
+    "filters": [
+     "highpass=f=28:poles=2",
+     "bass=g=3:f=90:t=q:w=0.707:r=f64",
+     "equalizer=f=300:t=q:w=1:g=-1.5:r=f64",
+     "treble=g=2:f=10000:t=q:w=0.707:r=f64",
+     "acompressor=threshold=-18dB:ratio=2:attack=20:release=200:knee=6:detection=rms:makeup=1",
+     "volume=0dB",
+     "aresample=192000",
+     "alimiter=limit=0.7807284401379069:attack=5:release=80:level=false:latency=true",
+     "aresample=48000"
+    ],
+    "gain_db": 0,
+    "post_gain_db": 0,
+    "estimated_peak_reduction_db": 0,
+    "target_reached": false,
+    "normalization_limited": true
+   }
+  },
+  {
+   "name": "silent",
+   "expression": "0",
+   "channels": 1,
+   "rate": 48000,
+   "duration": 4,
+   "record": {
+    "version": 1,
+    "profile": "light-balanced-v2",
+    "algorithm": "ffmpeg-eq-compressor-oversampled-limiter",
+    "settings": {
+     "target_lufs": -12,
+     "true_peak_db": -2,
+     "limiter_ceiling_db": -2.15,
+     "max_peak_reduction_db": 6,
+     "max_gain_db": 6,
+     "highpass_frequency": 28,
+     "bass_frequency": 90,
+     "bass_gain_db": 3,
+     "mud_frequency": 300,
+     "mud_gain_db": -1.5,
+     "air_frequency": 10000,
+     "air_gain_db": 2,
+     "stereo_width": 1.12,
+     "compressor_threshold_db": -18,
+     "compressor_ratio": 2,
+     "compressor_knee_db": 6,
+     "compressor_attack_ms": 20,
+     "compressor_release_ms": 200,
+     "oversampling": 4,
+     "attack_ms": 5,
+     "release_ms": 80
+    },
+    "source": {
+     "sha256": "d510c459c88188895c2561c1f501cc7e2f83fb0acaffedfa5e867300624c483d",
+     "bytes": 576102
+    },
+    "output": {
+     "sha256": "d510c459c88188895c2561c1f501cc7e2f83fb0acaffedfa5e867300624c483d",
+     "bytes": 576102
+    },
+    "source_codec": "pcm_s24le",
+    "output_codec": "pcm_s24le",
+    "bits_per_sample": 24,
+    "sample_rate": 48000,
+    "channels": 1,
+    "channel_layout": "mono",
+    "sample_count": 192000,
+    "before": {
+     "integrated_lufs": null,
+     "true_peak_db": null,
+     "loudness_range_lu": 0,
+     "silent": true
+    },
+    "equalized": {
+     "integrated_lufs": null,
+     "true_peak_db": null,
+     "loudness_range_lu": 0,
+     "silent": true
+    },
+    "after": {
+     "integrated_lufs": null,
+     "true_peak_db": null,
+     "loudness_range_lu": 0,
+     "silent": true
+    },
+    "filters": [
+     "volume=0dB",
+     "aresample=192000",
+     "alimiter=limit=0.7807284401379069:attack=5:release=80:level=false:latency=true",
+     "aresample=48000"
+    ],
+    "gain_db": 0,
+    "post_gain_db": 0,
+    "estimated_peak_reduction_db": 0,
+    "target_reached": false,
+    "normalization_limited": false
+   }
+  }
+ ]
+}
