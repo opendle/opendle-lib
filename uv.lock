@@ -1019,6 +1019,9 @@ passkey-fastapi = [
     { name = "fastapi" },
     { name = "webauthn" },
 ]
+pictures-fastapi = [
+    { name = "fastapi" },
+]
 public-http = [
     { name = "anyio" },
     { name = "httpcore" },
@@ -1053,6 +1056,7 @@ requires-dist = [
     { name = "anyio", marker = "extra == 'public-http'", specifier = "==4.16.0" },
     { name = "fastapi", marker = "extra == 'oidc-sign-in'", specifier = "==0.162.0" },
     { name = "fastapi", marker = "extra == 'passkey-fastapi'", specifier = "==0.162.0" },
+    { name = "fastapi", marker = "extra == 'pictures-fastapi'", specifier = "==0.162.0" },
     { name = "httpcore", marker = "extra == 'public-http'", specifier = "==1.0.9" },
     { name = "httpx", marker = "extra == 'higgsfield'", specifier = "==0.28.1" },
     { name = "httpx", marker = "extra == 'oidc-httpx'", specifier = "==0.28.1" },
@@ -1062,7 +1066,7 @@ requires-dist = [
     { name = "webauthn", marker = "extra == 'passkey'", specifier = "==3.0.1" },
     { name = "webauthn", marker = "extra == 'passkey-fastapi'", specifier = "==3.0.1" },
 ]
-provides-extras = ["web-push", "oidc-httpx", "public-http", "higgsfield", "passkey", "passkey-fastapi", "oidc-sign-in"]
+provides-extras = ["web-push", "oidc-httpx", "public-http", "higgsfield", "passkey", "passkey-fastapi", "pictures-fastapi", "oidc-sign-in"]
 
 [package.metadata.requires-dev]
 dev = [

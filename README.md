@@ -269,6 +269,24 @@ runs `ffmpeg` and `ffprobe` from `PATH` and raises `AudioError`.
 people, for example `1.5 GB`. It uses the largest unit that keeps a value of
 1 or more and one decimal place at most.
 
+## Uploaded pictures
+
+`opendle.pictures` checks and versions small uploaded pictures such as user
+and workspace avatars. It has no dependency. `read_picture` reads an upload
+body from an async iterable of chunks, stops as soon as the body passes the
+limit (256 KiB by default, `PICTURE_MAXIMUM_BYTES`), and accepts only PNG,
+JPEG, and WebP by their first bytes. It raises `PictureTooLargeError` or
+`PictureTypeError`, both `PictureError`. `Picture.version` is a 16-character
+URL-safe hash of the bytes: give it in the picture URL (`?v=<version>`).
+`picture_cache_control` lets a browser keep the current version for one year
+and makes it ask again for an old or missing version.
+
+Install `opendle-lib[pictures-fastapi]` to use `opendle.pictures_fastapi`.
+`read_picture_upload(request)` reads the raw request body and answers 413 or
+415. `picture_response(...)` serves the bytes with the cache rule and
+`X-Content-Type-Options: nosniff`, or answers 404 when the store has no bytes.
+The host owns its routes, access rules, and store.
+
 ## Emoji counts
 
 `opendle.emoji.emoji_counts(text)` returns each emoji of a text with its

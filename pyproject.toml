@@ -39,6 +39,9 @@ passkey-fastapi = [
     "fastapi==0.162.0",
     "webauthn==3.0.1",
 ]
+pictures-fastapi = [
+    "fastapi==0.162.0",
+]
 oidc-sign-in = [
     "fastapi==0.162.0",
     "webauthn==3.0.1",

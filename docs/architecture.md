@@ -70,6 +70,12 @@ and callback routes, the flow cookie with state, nonce and PKCE verifier, the
 result codes, and the Google address authority rule. The host owns the
 identity table, account creation, links, removal, and client secrets.
 
+The public `opendle.pictures` module checks, versions, and caches small
+uploaded pictures such as avatars. It has no dependency and no store. The
+optional `opendle.pictures_fastapi` module reads a raw upload body and serves
+the bytes over FastAPI. The host owns the routes, the access rules, and the
+place of the bytes (a database row or a blob bucket).
+
 The public `opendle.password` module stores a password as an scrypt hash with
 its cost and salt in one text value. It has no dependency and no rate limit.
 `opendle.passkey_testing` supplies a software passkey for consumer tests.
