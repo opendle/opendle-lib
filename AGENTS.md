@@ -40,19 +40,17 @@ current `main` dependency. Keep only product-specific UI in the host project.
    and shell tools for broad searches and commands.
 4. Before a behavior change, use LSP to inspect the affected public symbols
    and callers. After the edit, run LSP diagnostics and repository checks.
-5. Use ASD-STE100 Simplified Technical English in reports, documentation,
-   pull requests, comments, and agent-created content.
-6. Use `uv` for all supported Python environment, dependency, lock, command,
+5. Use `uv` for all supported Python environment, dependency, lock, command,
    build, and tool operations. Do not use `pip`, `pipx`, Poetry, or a manually
    created virtual environment. Use `uv run --frozen` for commands in the
    locked project environment.
-7. Keep the runtime dependency set small. Do not add a dependency to avoid a
+6. Keep the runtime dependency set small. Do not add a dependency to avoid a
    small amount of clear, maintainable code.
-8. Run the `selfreview` skill after non-trivial edits. Review all owned changes
+7. Run the `selfreview` skill after non-trivial edits. Review all owned changes
    again, and then run `./scripts/check-repository.sh`. The check script also
    reports jscpd clones for the changed files. Fix the clones that your change
    adds when the fix makes the code simpler.
-9. After a task is complete, commit all owned changes and push `main` to
+8. After a task is complete, commit all owned changes and push `main` to
    `origin`, unless the user gives a different instruction. Do not report
    completion until the push succeeds.
 
