@@ -184,7 +184,7 @@ response byte limits, and operation deadlines.
 `DeadlineNetworkStream` applies that deadline to socket and TLS operations.
 `SSRFError` rejects non-public destinations; network failures use HTTPX errors
 when sent through the transports. `is_private_ip` classifies numeric addresses.
-The optional adapter supports HTTPX 0.28.1 and HTTPcore 1.0.9; the dependency-free
+The optional adapter supports HTTPX 0.29.0 and HTTPcore 1.0.9; the dependency-free
 base package does not import it.
 
 ## Passkey sign-in, sessions, and API tokens
